@@ -32,6 +32,7 @@ export function parseSettings(raw: unknown): Settings {
     weightUnit: pick(input.weightUnit, WEIGHT_UNITS, d.weightUnit),
     rpeEnabled: bool(input.rpeEnabled, d.rpeEnabled),
     showRestTimer: bool(input.showRestTimer, d.showRestTimer),
+    showWorkoutTimer: bool(input.showWorkoutTimer, d.showWorkoutTimer),
     weightSuggestions: bool(input.weightSuggestions, d.weightSuggestions),
     suggestAtReps: reps(input.suggestAtReps, d.suggestAtReps),
     plateCalculatorEnabled: bool(input.plateCalculatorEnabled, d.plateCalculatorEnabled),

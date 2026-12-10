@@ -9,6 +9,8 @@ export interface Settings {
    * (stored as false on early installs), so the new default reaches everyone.
    */
   showRestTimer: boolean;
+  /** Time since the workout started, beside the rest timer. */
+  showWorkoutTimer: boolean;
   /** "Try more weight" lines on the good-job screen. */
   weightSuggestions: boolean;
   /** Reps every working set must reach before more weight is suggested. */
@@ -21,6 +23,7 @@ export const defaultSettings: Settings = {
   weightUnit: 'kg',
   rpeEnabled: false,
   showRestTimer: true,
+  showWorkoutTimer: true,
   weightSuggestions: true,
   suggestAtReps: 14,
   plateCalculatorEnabled: false,

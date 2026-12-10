@@ -22,5 +22,7 @@ describe('formatSetShort', () => {
     expect(formatDuration(45)).toBe('45 s');
     expect(formatClock(45.9)).toBe('0:45');
     expect(formatClock(725)).toBe('12:05');
+    expect(formatClock(3599)).toBe('59:59');
+    expect(formatClock(3725)).toBe('1:02:05');
   });
 });

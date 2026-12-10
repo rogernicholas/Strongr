@@ -14,6 +14,11 @@ describe('parseSettings', () => {
     expect(parseSettings({ restTimerEnabled: false }).showRestTimer).toBe(true);
   });
 
+  it('shows the workout timer on installs that never stored it', () => {
+    expect(parseSettings({ showRestTimer: false }).showWorkoutTimer).toBe(true);
+    expect(parseSettings({ showWorkoutTimer: false }).showWorkoutTimer).toBe(false);
+  });
+
   it('keeps the suggestion rep target a whole number from 1 to 50', () => {
     expect(parseSettings({ suggestAtReps: 12 }).suggestAtReps).toBe(12);
     for (const bad of [0, 51, 12.5, '12', null]) {

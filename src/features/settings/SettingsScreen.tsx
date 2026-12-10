@@ -47,6 +47,12 @@ export function SettingsScreen() {
           onChange={(showRestTimer) => void updateSettings({ showRestTimer })}
         />
         <Toggle
+          label={t('settings.workoutTimer')}
+          hint={t('settings.workoutTimerHint')}
+          value={settings.showWorkoutTimer}
+          onChange={(showWorkoutTimer) => void updateSettings({ showWorkoutTimer })}
+        />
+        <Toggle
           label={t('settings.suggestions')}
           hint={t('settings.suggestionsHint')}
           value={settings.weightSuggestions}

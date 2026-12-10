@@ -18,6 +18,7 @@ import { AppText, Button, useDialog } from '@/ui';
 
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
+import { WorkoutTimer } from './WorkoutTimer';
 import { useDragReorder } from './useDragReorder';
 
 /** Matches the list's padding and gap below; the drag math needs them. */
@@ -233,6 +234,7 @@ export function LogWorkout(props: Props) {
       null,
     );
   const resting = live && settings.showRestTimer && last !== null && last.set.restS === null;
+  const timing = live && settings.showWorkoutTimer;
 
   return (
     <SafeAreaView
@@ -304,13 +306,20 @@ export function LogWorkout(props: Props) {
           style={{ padding: 16, paddingTop: 8, gap: 8, backgroundColor: theme.colors.background }}
         >
           <Fade color={theme.colors.background} />
-          {resting ? (
-            <RestTimer
-              key={last.set.id}
-              since={last.set.completedAt!}
-              changeover={expandedId !== null && expandedId !== last.exerciseId}
-              onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
-            />
+          {resting || timing ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                {resting ? (
+                  <RestTimer
+                    key={last.set.id}
+                    since={last.set.completedAt!}
+                    changeover={expandedId !== null && expandedId !== last.exerciseId}
+                    onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
+                  />
+                ) : null}
+              </View>
+              {timing ? <WorkoutTimer since={workout.startedAt} /> : null}
+            </View>
           ) : null}
           {live ? (
             <View style={{ flexDirection: 'row', gap: 8 }}>
