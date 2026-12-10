@@ -15,10 +15,13 @@ export function formatDuration(seconds: number): string {
   return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Stopwatch style, "0:45", "12:05". */
+/** Stopwatch style, "0:45", "12:05", "1:02:05" from an hour. */
 export function formatClock(seconds: number): string {
-  const s = Math.floor(seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const s = Math.max(0, Math.floor(seconds));
+  const ss = String(s % 60).padStart(2, '0');
+  if (s < 3600) return `${Math.floor(s / 60)}:${ss}`;
+  const mm = String(Math.floor(s / 60) % 60).padStart(2, '0');
+  return `${Math.floor(s / 3600)}:${mm}:${ss}`;
 }
 
 export function formatDistance(meters: number): string {

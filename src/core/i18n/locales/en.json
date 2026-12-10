@@ -26,6 +26,8 @@
     "workout": "Workout",
     "restTimer": "Rest timer",
     "restTimerHint": "Counts up after each set. Tap Log rest to save it for your stats.",
+    "workoutTimer": "Workout time",
+    "workoutTimerHint": "Shows how long the workout has been going, next to the rest timer.",
     "suggestions": "Weight suggestions",
     "suggestionsHint": "After a workout, suggests more weight where you hit your rep target.",
     "suggestAt": "Suggest more weight when every working set reaches"
@@ -131,7 +133,8 @@
     "editTitle": "Edit workout",
     "rest": "Rest",
     "changeover": "Changeover",
-    "logRest": "Log rest"
+    "logRest": "Log rest",
+    "elapsed": "Workout"
   },
   "history": {
     "previousMonth": "Previous month",

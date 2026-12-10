@@ -236,14 +236,15 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
                   </AppText>
                   <View
                     style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: 3,
+                      // The logo's dot: a rounded square, corners about 3/8 of its size.
+                      width: 7,
+                      height: 7,
+                      borderRadius: 2.6,
                       marginTop: 2,
                       backgroundColor: hasWorkout
                         ? isSelected
                           ? theme.colors.onAccent
-                          : theme.colors.accent
+                          : theme.colors.primary
                         : 'transparent',
                     }}
                   />

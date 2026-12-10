@@ -270,4 +270,6 @@ Record each decision here with the date. Claude updates this whenever Roger deci
 - 2026-11-14: Stats ranges are 1M / 6M / 1Y / All (replacing 3M / 1Y / All), on the Overview and on each exercise.
 - 2026-11-14: During a workout, long-press an exercise's name and drag it to reorder. The workout saves the new order; a workout started from a routine also updates the routine, so the next session starts in that order (exercises the workout doesn't have keep their place in the routine). No schema change; JS-only (React Native's own PanResponder), ships over the air.
 - 2026-11-14: Finish workout is the red main button again.
+- 2026-12-10: Calendar workout dots are red (#EB424B) rounded squares shaped like the logo's dot (corner radius about 3/8 of the dot's size); on the selected day the dot stays dark for contrast.
+- 2026-12-10: Elapsed workout time (from Start) shows at the right of the rest timer during a live workout; on by default, "Workout time" switch in Settings. Clocks show h:mm:ss from one hour.
 - Open: scoreboard metric and caps, sign-in method.
