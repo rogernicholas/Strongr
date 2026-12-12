@@ -307,17 +307,27 @@ export function LogWorkout(props: Props) {
         >
           <Fade color={theme.colors.background} />
           {resting || timing ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                {resting ? (
-                  <RestTimer
-                    key={last.set.id}
-                    since={last.set.completedAt!}
-                    changeover={expandedId !== null && expandedId !== last.exerciseId}
-                    onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
-                  />
-                ) : null}
-              </View>
+            // One card: rest on the left, a thin line, workout time on the right.
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                minHeight: 64,
+                paddingVertical: 10,
+                paddingHorizontal: 14,
+                borderRadius: theme.radius.md,
+                backgroundColor: theme.colors.surface,
+              }}
+            >
+              {resting ? (
+                <RestTimer
+                  key={last.set.id}
+                  since={last.set.completedAt!}
+                  changeover={expandedId !== null && expandedId !== last.exerciseId}
+                  onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
+                  divider={timing}
+                />
+              ) : null}
               {timing ? <WorkoutTimer since={workout.startedAt} /> : null}
             </View>
           ) : null}

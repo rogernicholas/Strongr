@@ -23,10 +23,10 @@ export function WorkoutTimer({ since }: Props) {
   return (
     <View
       accessibilityLabel={`${t('logging.elapsed')} ${formatClock((now - since) / 1000)}`}
-      style={{ alignItems: 'flex-end', justifyContent: 'center', minHeight: 44 }}
+      style={{ marginLeft: 'auto', alignItems: 'flex-end' }}
     >
       <AppText variant="label">{t('logging.elapsed').toUpperCase()}</AppText>
-      <AppText style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+      <AppText variant="stat" style={{ fontVariant: ['tabular-nums'] }}>
         {formatClock((now - since) / 1000)}
       </AppText>
     </View>
