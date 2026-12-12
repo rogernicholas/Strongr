@@ -10,6 +10,7 @@ export { ModalCard } from './ModalCard';
 export { NumberStepper } from './NumberStepper';
 export { Screen } from './Screen';
 export { SegmentedControl } from './SegmentedControl';
+export { SettingsGroup } from './SettingsGroup';
 export { Sparkline } from './Sparkline';
 export { TabBar } from './TabBar';
 export { TextField } from './TextField';

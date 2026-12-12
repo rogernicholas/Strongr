@@ -14,6 +14,8 @@ interface Props<T extends string> {
   value: T;
   onChange(value: T): void;
   accessibilityLabel: string;
+  /** Background of the unselected options; defaults to the card colour. */
+  idleColor?: string;
 }
 
 export function SegmentedControl<T extends string>({
@@ -21,6 +23,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  idleColor,
 }: Props<T>) {
   const theme = useTheme();
   return (
@@ -41,7 +44,9 @@ export function SegmentedControl<T extends string>({
               styles.item,
               {
                 minHeight: theme.buttonHeight,
-                backgroundColor: selected ? theme.colors.accent : theme.colors.surface,
+                backgroundColor: selected
+                  ? theme.colors.accent
+                  : (idleColor ?? theme.colors.surface),
               },
             ]}
           >

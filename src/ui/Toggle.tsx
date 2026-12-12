@@ -23,7 +23,7 @@ export function Toggle({ label, hint, value, onChange }: Props) {
       onPress={() => onChange(!value)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}
     >
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <AppText>{label}</AppText>
         {hint ? <AppText variant="muted">{hint}</AppText> : null}
       </View>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Rect } from 'react-native-svg';
 
 import {
   formatLongDate,
@@ -18,6 +19,10 @@ import { useFormatSet } from '@/core/useFormatSet';
 import { formatNumber, fromDisplayWeight, toDisplayWeight } from '@/core/units';
 import { createBodyweightRepository, createWorkoutRepository, type Workout } from '@/data';
 import { AppText, BodyweightDialog, Card, Screen, useDialog } from '@/ui';
+
+/** Workout-day dot: a small square with the logo dot's corner rounding (about 30%). */
+const DOT = 8;
+const DOT_RADIUS = 2.4;
 
 /** Monday-first short weekday names, e.g. ["Mon", …, "Sun"]. */
 function weekdayNames(language: string): string[] {
@@ -234,20 +239,18 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
                   >
                     {day.getDate()}
                   </AppText>
-                  <View
-                    style={{
-                      // A small square with slightly rounded corners, like the logo's dot.
-                      width: 7,
-                      height: 7,
-                      borderRadius: 1.5,
-                      marginTop: 2,
-                      backgroundColor: hasWorkout
-                        ? isSelected
-                          ? theme.colors.onAccent
-                          : theme.colors.primary
-                        : 'transparent',
-                    }}
-                  />
+                  {/* Drawn with SVG so the rounded corners show on every phone; a View's
+                      small border radius came out square on Android. */}
+                  <Svg width={DOT} height={DOT} style={{ marginTop: 2 }}>
+                    {hasWorkout ? (
+                      <Rect
+                        width={DOT}
+                        height={DOT}
+                        rx={DOT_RADIUS}
+                        fill={isSelected ? theme.colors.onAccent : theme.colors.primary}
+                      />
+                    ) : null}
+                  </Svg>
                 </Pressable>
               );
             })}
