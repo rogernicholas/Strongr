@@ -5,7 +5,7 @@ import { useTranslation } from '@/core/i18n';
 import { SUGGEST_REPS_RANGE, useSettings } from '@/core/settings';
 import { useTheme } from '@/core/theme';
 import type { WeightUnit } from '@/core/units';
-import { AppText, NumberStepper, Screen, SegmentedControl, Toggle } from '@/ui';
+import { AppText, NumberStepper, Screen, SegmentedControl, SettingsGroup, Toggle } from '@/ui';
 
 /** `children` are extra sections from other features, composed by the app shell. */
 export function SettingsScreen({ children }: { children?: ReactNode }) {
@@ -26,50 +26,49 @@ export function SettingsScreen({ children }: { children?: ReactNode }) {
 
   return (
     <Screen>
-      <View style={{ gap: theme.spacing(3) }}>
-        <AppText variant="label">{t('settings.weightUnit').toUpperCase()}</AppText>
-        <SegmentedControl<WeightUnit>
-          accessibilityLabel={t('settings.weightUnit')}
-          value={settings.weightUnit}
-          onChange={(weightUnit) => void updateSettings({ weightUnit })}
-          options={[
-            { value: 'kg', label: 'kg' },
-            { value: 'lb', label: 'lb' },
-          ]}
-        />
-      </View>
+      {/* Each section is one card with roomy rows; sections sit well apart. */}
+      <View style={{ gap: theme.spacing(7), paddingBottom: theme.spacing(4) }}>
+        <SettingsGroup label={t('settings.units')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing(3) }}>
+            <AppText style={{ flex: 1 }}>{t('settings.weightUnit')}</AppText>
+            <View style={{ width: 128 }}>
+              <SegmentedControl<WeightUnit>
+                accessibilityLabel={t('settings.weightUnit')}
+                value={settings.weightUnit}
+                onChange={(weightUnit) => void updateSettings({ weightUnit })}
+                idleColor={theme.colors.raised}
+                options={[
+                  { value: 'kg', label: 'kg' },
+                  { value: 'lb', label: 'lb' },
+                ]}
+              />
+            </View>
+          </View>
+        </SettingsGroup>
 
-      {/* Room between sections and between rows, so the screen doesn't feel cluttered. */}
-      <View style={{ gap: theme.spacing(5), marginTop: theme.spacing(5) }}>
-        <AppText variant="label">{t('settings.workout').toUpperCase()}</AppText>
-        <Toggle
-          label={t('settings.restTimer')}
-          hint={t('settings.restTimerHint')}
-          value={settings.showRestTimer}
-          onChange={(showRestTimer) => void updateSettings({ showRestTimer })}
-        />
-        <Toggle
-          label={t('settings.workoutTimer')}
-          hint={t('settings.workoutTimerHint')}
-          value={settings.showWorkoutTimer}
-          onChange={(showWorkoutTimer) => void updateSettings({ showWorkoutTimer })}
-        />
-        <View style={{ gap: theme.spacing(3) }}>
+        <SettingsGroup label={t('settings.workout')}>
+          <Toggle
+            label={t('settings.restTimer')}
+            hint={t('settings.restTimerHint')}
+            value={settings.showRestTimer}
+            onChange={(showRestTimer) => void updateSettings({ showRestTimer })}
+          />
+          <Toggle
+            label={t('settings.workoutTimer')}
+            hint={t('settings.workoutTimerHint')}
+            value={settings.showWorkoutTimer}
+            onChange={(showWorkoutTimer) => void updateSettings({ showWorkoutTimer })}
+          />
+        </SettingsGroup>
+
+        <SettingsGroup label={t('settings.afterWorkout')}>
           <Toggle
             label={t('settings.suggestions')}
             hint={t('settings.suggestionsHint')}
             value={settings.weightSuggestions}
             onChange={(weightSuggestions) => void updateSettings({ weightSuggestions })}
           />
-          <View
-            style={{
-              gap: 8,
-              marginLeft: 16,
-              padding: 12,
-              borderRadius: theme.radius.md,
-              backgroundColor: theme.colors.surface,
-            }}
-          >
+          <View style={{ gap: theme.spacing(3) }}>
             <AppText variant="muted">{t('settings.suggestAt')}</AppText>
             <NumberStepper
               label={t('logging.reps')}
@@ -79,10 +78,10 @@ export function SettingsScreen({ children }: { children?: ReactNode }) {
               disabled={!settings.weightSuggestions}
             />
           </View>
-        </View>
-      </View>
+        </SettingsGroup>
 
-      {children}
+        {children}
+      </View>
     </Screen>
   );
 }

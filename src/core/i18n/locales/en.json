@@ -22,8 +22,10 @@
   },
   "settings": {
     "title": "Settings",
+    "units": "Units",
     "weightUnit": "Weight unit",
-    "workout": "Workout",
+    "workout": "Workout screen",
+    "afterWorkout": "After a workout",
     "restTimer": "Rest timer",
     "restTimerHint": "Counts up after each set. Tap Log rest to save it for your stats.",
     "workoutTimer": "Workout time",

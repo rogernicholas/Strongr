@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { useTranslation } from '@/core/i18n';
 import { useSettings } from '@/core/settings';
-import { AppText, Button } from '@/ui';
+import { AppText, Button, SettingsGroup } from '@/ui';
 
 import { daysSinceBackup } from './backupDue';
 import { useFullBackup } from './useFullBackup';
@@ -21,28 +21,33 @@ export function BackupSection() {
         : t('fullBackup.lastDays', { count: days });
 
   return (
-    <View style={{ gap: 8 }}>
-      <AppText variant="label">{t('fullBackup.section').toUpperCase()}</AppText>
-      <AppText>{last}</AppText>
-      <AppText variant="muted">{t('fullBackup.hint')}</AppText>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Button
-            label={t('fullBackup.backUp')}
-            variant="accent"
-            disabled={busy}
-            onPress={() => void backUp()}
-          />
+    <SettingsGroup
+      label={t('fullBackup.section')}
+      footer={
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Button
+              label={t('fullBackup.backUp')}
+              variant="accent"
+              disabled={busy}
+              onPress={() => void backUp()}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              label={t('fullBackup.restore')}
+              variant="secondary"
+              disabled={busy}
+              onPress={() => void restore()}
+            />
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Button
-            label={t('fullBackup.restore')}
-            variant="secondary"
-            disabled={busy}
-            onPress={() => void restore()}
-          />
-        </View>
+      }
+    >
+      <View style={{ gap: 4 }}>
+        <AppText>{last}</AppText>
+        <AppText variant="muted">{t('fullBackup.hint')}</AppText>
       </View>
-    </View>
+    </SettingsGroup>
   );
 }
