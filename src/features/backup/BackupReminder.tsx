@@ -6,7 +6,7 @@ import { useSettings } from '@/core/settings';
 import { createWorkoutRepository } from '@/data';
 import { LinkButton } from '@/ui';
 
-import { daysSinceBackup, needsBackupReminder } from './backupReminder';
+import { daysSinceBackup, needsBackupReminder } from './backupDue';
 import { useFullBackup } from './useFullBackup';
 
 /** A quiet "Back up" link on Home once the last backup is two weeks old. */

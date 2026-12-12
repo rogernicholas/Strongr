@@ -1,4 +1,4 @@
-import { daysSinceBackup, needsBackupReminder } from '../backupReminder';
+import { daysSinceBackup, needsBackupReminder } from '../backupDue';
 
 const day = (d: number) => new Date(2026, 11, d, 12).getTime();
 const now = new Date(2026, 11, 20, 9);
