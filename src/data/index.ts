@@ -27,3 +27,14 @@ export {
   type Bodyweight,
   type BodyweightRepository,
 } from './bodyweightRepository';
+export {
+  createBackupRepository,
+  type BackupRepository,
+  type RestoreSummary,
+} from './backupRepository';
+export {
+  BackupTooNewError,
+  InvalidBackupError,
+  parseBackup,
+  type BackupFile,
+} from './backupFormat';

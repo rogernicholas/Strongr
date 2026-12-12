@@ -13,6 +13,7 @@ import {
   createWorkoutRepository,
   type Routine,
 } from '@/data';
+import { BackupReminder } from '@/features/backup';
 import { nextRoutine } from '@/features/templates';
 import { AppText, Button, Card, LinkButton } from '@/ui';
 
@@ -167,6 +168,7 @@ export function HomePage({ navigation, reloadToken }: Props) {
         </View>
       </View>
 
+      <BackupReminder reloadToken={reloadToken} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
         <LinkButton label={t('home.settings')} onPress={() => navigation.navigate('Settings')} />
         <LinkButton label={t('home.about')} onPress={() => navigation.navigate('About')} />

@@ -156,6 +156,28 @@
     "nothingBody": "Finish a workout first.",
     "failed": "Export failed. Please try again."
   },
+  "fullBackup": {
+    "section": "Backup",
+    "hint": "Saves all your workouts, routines, bodyweight and settings to one file. Save it to Google Drive and you can restore it on any phone.",
+    "never": "Not backed up yet",
+    "lastToday": "Last backup: today",
+    "lastDays_one": "Last backup: yesterday",
+    "lastDays_other": "Last backup: {{count}} days ago",
+    "backUp": "Back up now",
+    "restore": "Restore",
+    "backUpFailed": "Backup failed. Please try again.",
+    "unreadableTitle": "Can't restore this file",
+    "unreadableBody": "This isn't a Strongr backup, or the file is damaged. Pick the strongr-backup .json file.",
+    "tooNewBody": "This backup comes from a newer version of Strongr. Update the app first, then try again.",
+    "confirmTitle": "Restore this backup?",
+    "confirmBody": "Backup from {{date}}: {{workouts}} workouts, {{routines}} routines.\n\nEverything already on this phone is kept. Anything in both keeps its newest version.",
+    "doneTitle": "Backup restored",
+    "doneBody": "{{added}} workouts added, {{updated}} updated.",
+    "restoreFailedTitle": "Restore failed",
+    "restoreFailedBody": "Nothing on this phone was changed. Please try again.",
+    "remindNever": "Not backed up yet · Back up",
+    "remindDays": "Last backup {{count}} days ago · Back up"
+  },
   "stats": {
     "title": "Stats",
     "bodyweight": "Bodyweight",
