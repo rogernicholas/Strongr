@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n';
 import { useSettings } from '@/core/settings';
 import { AppText, Button } from '@/ui';
 
-import { daysSinceBackup } from './backupReminder';
+import { daysSinceBackup } from './backupDue';
 import { useFullBackup } from './useFullBackup';
 
 /** Settings section: last backup, Back up now, Restore. */
