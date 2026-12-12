@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTranslation } from '@/core/i18n';
@@ -7,7 +7,8 @@ import { useTheme } from '@/core/theme';
 import type { WeightUnit } from '@/core/units';
 import { AppText, NumberStepper, Screen, SegmentedControl, Toggle } from '@/ui';
 
-export function SettingsScreen() {
+/** `children` are extra sections from other features, composed by the app shell. */
+export function SettingsScreen({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { settings, updateSettings } = useSettings();
@@ -80,6 +81,8 @@ export function SettingsScreen() {
           </View>
         </View>
       </View>
+
+      {children}
     </Screen>
   );
 }

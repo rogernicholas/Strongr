@@ -20,6 +20,10 @@ function bool(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
 
+function timestamp(value: unknown): number | null {
+  return Number.isInteger(value) && (value as number) > 0 ? (value as number) : null;
+}
+
 /**
  * Turns whatever was stored (possibly from an older app version, or corrupt)
  * into a complete, valid Settings object. Unknown keys are dropped and
@@ -37,5 +41,6 @@ export function parseSettings(raw: unknown): Settings {
     suggestAtReps: reps(input.suggestAtReps, d.suggestAtReps),
     plateCalculatorEnabled: bool(input.plateCalculatorEnabled, d.plateCalculatorEnabled),
     socialEnabled: bool(input.socialEnabled, d.socialEnabled),
+    lastBackupAt: timestamp(input.lastBackupAt),
   };
 }

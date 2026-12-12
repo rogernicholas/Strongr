@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTranslation } from '@/core/i18n';
 import { useTheme } from '@/core/theme';
 import type { StatsTarget } from '@/features/progress';
+import { BackupSection } from '@/features/backup';
 import { AboutScreen, SettingsScreen } from '@/features/settings';
 
 import { LogWorkoutScreen } from './LogWorkoutScreen';
@@ -108,11 +109,19 @@ export function RootNavigation() {
         />
         <Stack.Screen
           name="Settings"
-          component={SettingsScreen}
+          component={SettingsWithBackup}
           options={{ title: t('settings.title') }}
         />
         <Stack.Screen name="About" component={AboutScreen} options={{ title: t('about.title') }} />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+function SettingsWithBackup() {
+  return (
+    <SettingsScreen>
+      <BackupSection />
+    </SettingsScreen>
   );
 }

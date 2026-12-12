@@ -17,6 +17,8 @@ export interface Settings {
   suggestAtReps: number;
   plateCalculatorEnabled: boolean;
   socialEnabled: boolean;
+  /** When the last full backup was shared (epoch ms), for the reminder. Not an option. */
+  lastBackupAt: number | null;
 }
 
 export const defaultSettings: Settings = {
@@ -28,6 +30,7 @@ export const defaultSettings: Settings = {
   suggestAtReps: 14,
   plateCalculatorEnabled: false,
   socialEnabled: false,
+  lastBackupAt: null,
 };
 
 export const DEFAULT_LANGUAGE = 'en';
