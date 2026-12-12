@@ -236,10 +236,11 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
                   </AppText>
                   <View
                     style={{
-                      // The logo's dot: a rounded square, corners about 3/8 of its size.
-                      width: 7,
-                      height: 7,
-                      borderRadius: 2.6,
+                      // The logo's dot: a rounded square, corners about 2/5 of its size. Big
+                      // enough that the shape reads as the logo's, not as a circle.
+                      width: 10,
+                      height: 10,
+                      borderRadius: 4,
                       marginTop: 2,
                       backgroundColor: hasWorkout
                         ? isSelected

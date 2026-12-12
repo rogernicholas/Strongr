@@ -25,7 +25,7 @@ export function SettingsScreen() {
 
   return (
     <Screen>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: theme.spacing(3) }}>
         <AppText variant="label">{t('settings.weightUnit').toUpperCase()}</AppText>
         <SegmentedControl<WeightUnit>
           accessibilityLabel={t('settings.weightUnit')}
@@ -38,7 +38,8 @@ export function SettingsScreen() {
         />
       </View>
 
-      <View style={{ gap: 4 }}>
+      {/* Room between sections and between rows, so the screen doesn't feel cluttered. */}
+      <View style={{ gap: theme.spacing(5), marginTop: theme.spacing(5) }}>
         <AppText variant="label">{t('settings.workout').toUpperCase()}</AppText>
         <Toggle
           label={t('settings.restTimer')}
@@ -52,29 +53,31 @@ export function SettingsScreen() {
           value={settings.showWorkoutTimer}
           onChange={(showWorkoutTimer) => void updateSettings({ showWorkoutTimer })}
         />
-        <Toggle
-          label={t('settings.suggestions')}
-          hint={t('settings.suggestionsHint')}
-          value={settings.weightSuggestions}
-          onChange={(weightSuggestions) => void updateSettings({ weightSuggestions })}
-        />
-        <View
-          style={{
-            gap: 8,
-            marginLeft: 16,
-            padding: 12,
-            borderRadius: theme.radius.md,
-            backgroundColor: theme.colors.surface,
-          }}
-        >
-          <AppText variant="muted">{t('settings.suggestAt')}</AppText>
-          <NumberStepper
-            label={t('logging.reps')}
-            value={repsText}
-            onChangeText={changeReps}
-            step={1}
-            disabled={!settings.weightSuggestions}
+        <View style={{ gap: theme.spacing(3) }}>
+          <Toggle
+            label={t('settings.suggestions')}
+            hint={t('settings.suggestionsHint')}
+            value={settings.weightSuggestions}
+            onChange={(weightSuggestions) => void updateSettings({ weightSuggestions })}
           />
+          <View
+            style={{
+              gap: 8,
+              marginLeft: 16,
+              padding: 12,
+              borderRadius: theme.radius.md,
+              backgroundColor: theme.colors.surface,
+            }}
+          >
+            <AppText variant="muted">{t('settings.suggestAt')}</AppText>
+            <NumberStepper
+              label={t('logging.reps')}
+              value={repsText}
+              onChangeText={changeReps}
+              step={1}
+              disabled={!settings.weightSuggestions}
+            />
+          </View>
         </View>
       </View>
     </Screen>
