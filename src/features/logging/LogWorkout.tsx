@@ -14,7 +14,7 @@ import {
   type Workout,
   type WorkoutExercise,
 } from '@/data';
-import { AppText, Button, useDialog } from '@/ui';
+import { AppText, Button, ScreenHeader, useDialog } from '@/ui';
 
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
@@ -33,6 +33,8 @@ interface Props {
   onAddExercises(): void;
   /** `cancelled`: the user threw the workout away, sets and all. */
   onFinished(result: 'saved' | 'discarded' | 'cancelled'): void;
+  /** The header's back arrow. */
+  onBack(): void;
 }
 
 type Previous = Record<string, LoggedSet[]>;
@@ -83,7 +85,7 @@ function KeepAwake() {
  * The same cards edit a finished workout.
  */
 export function LogWorkout(props: Props) {
-  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished } = props;
+  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished, onBack } = props;
   const live = mode === 'live';
   const { t } = useTranslation();
   const theme = useTheme();
@@ -187,17 +189,19 @@ export function LogWorkout(props: Props) {
     run(saveOrder(next));
   }
 
+  /** From the card's ··· button, so it always asks first. */
   async function removeExercise(exercise: WorkoutExercise) {
-    if (exercise.sets.length > 0) {
-      const ok = await dialog({
-        title: t('logging.removeTitle', { name: exercise.exerciseName }),
-        message: t('logging.removeBody', { count: exercise.sets.length }),
-        confirmLabel: t('logging.remove'),
-        cancelLabel: t('common.cancel'),
-        destructive: true,
-      });
-      if (!ok) return;
-    }
+    const ok = await dialog({
+      title: t('logging.removeTitle', { name: exercise.exerciseName }),
+      message:
+        exercise.sets.length > 0
+          ? t('logging.removeBody', { count: exercise.sets.length })
+          : undefined,
+      confirmLabel: t('logging.remove'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!ok) return;
     run(repo.removeExercise(exercise.id));
   }
 
@@ -235,13 +239,55 @@ export function LogWorkout(props: Props) {
     );
   const resting = live && settings.showRestTimer && last !== null && last.set.restS === null;
   const timing = live && settings.showWorkoutTimer;
+  const openIndex = expandedId === null ? -1 : order.indexOf(expandedId);
+  const title = workout.name ?? (live ? t('logging.title') : t('logging.editTitle'));
+  const subtitle =
+    openIndex >= 0
+      ? t('logging.position', { n: openIndex + 1, total: order.length })
+      : t('logging.exerciseCount', { count: order.length });
 
   return (
     <SafeAreaView
-      edges={['bottom', 'left', 'right']}
+      edges={['top', 'bottom', 'left', 'right']}
       style={{ flex: 1, backgroundColor: theme.colors.background }}
     >
       {live ? <KeepAwake /> : null}
+      <ScreenHeader
+        title={title}
+        subtitle={subtitle}
+        backLabel={t('common.back')}
+        onBack={onBack}
+        right={timing ? <WorkoutTimer since={workout.startedAt} /> : null}
+      />
+      {/* One segment per exercise, filled by sets logged against last time's count. */}
+      <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingBottom: 4 }}>
+        {order.map((id) => {
+          const e = byId.get(id);
+          const target = Math.max(previous[e?.exerciseId ?? '']?.length ?? 0, 1);
+          const fill = Math.min(1, (e?.sets.length ?? 0) / target);
+          return (
+            <View
+              key={id}
+              style={{
+                flex: 1,
+                height: 5,
+                borderRadius: 3,
+                overflow: 'hidden',
+                backgroundColor: theme.colors.surface,
+              }}
+            >
+              <View
+                style={{
+                  width: `${fill * 100}%`,
+                  height: '100%',
+                  borderRadius: 3,
+                  backgroundColor: theme.colors.accent,
+                }}
+              />
+            </View>
+          );
+        })}
+      </View>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <View ref={containerRef} style={{ flex: 1 }} {...drag.panHandlers}>
           <ScrollView
@@ -258,7 +304,7 @@ export function LogWorkout(props: Props) {
             }}
             keyboardShouldPersistTaps="handled"
           >
-            {order.map((id, i) => {
+            {order.map((id) => {
               const exercise = byId.get(id);
               if (!exercise) return null;
               const lifted = dragId === id;
@@ -277,8 +323,6 @@ export function LogWorkout(props: Props) {
                 >
                   <ExerciseLogCard
                     exercise={exercise}
-                    position={i + 1}
-                    total={order.length}
                     previousSets={previous[exercise.exerciseId] ?? []}
                     unit={settings.weightUnit}
                     rpeEnabled={settings.rpeEnabled}
@@ -303,51 +347,33 @@ export function LogWorkout(props: Props) {
           </ScrollView>
         </View>
         <View
-          style={{ padding: 16, paddingTop: 8, gap: 8, backgroundColor: theme.colors.background }}
+          style={{ padding: 16, paddingTop: 8, gap: 10, backgroundColor: theme.colors.background }}
         >
           <Fade color={theme.colors.background} />
-          {resting || timing ? (
-            // One card: rest on the left, a thin line, workout time on the right.
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                minHeight: 64,
-                paddingVertical: 10,
-                paddingHorizontal: 14,
-                borderRadius: theme.radius.md,
-                backgroundColor: theme.colors.surface,
-              }}
-            >
-              {resting ? (
-                <RestTimer
-                  key={last.set.id}
-                  since={last.set.completedAt!}
-                  changeover={expandedId !== null && expandedId !== last.exerciseId}
-                  onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
-                  divider={timing}
-                />
-              ) : null}
-              {timing ? <WorkoutTimer since={workout.startedAt} /> : null}
-            </View>
+          {resting ? (
+            <RestTimer
+              key={last.set.id}
+              since={last.set.completedAt!}
+              changeover={expandedId !== null && expandedId !== last.exerciseId}
+              onLog={(seconds) => run(repo.logRest(last.set.id, seconds))}
+            />
           ) : null}
           {live ? (
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Button
-                label={t('logging.cancelWorkout')}
-                variant="quiet"
-                onPress={() => void cancel()}
-              />
               <View style={{ flex: 1 }}>
-                <Button label={t('logging.finish')} onPress={() => void finish()} />
+                <Button
+                  large
+                  label={t('logging.cancelWorkout')}
+                  variant="secondary"
+                  onPress={() => void cancel()}
+                />
+              </View>
+              <View style={{ flex: 2 }}>
+                <Button large label={t('logging.finish')} onPress={() => void finish()} />
               </View>
             </View>
           ) : (
-            <Button
-              label={t('logging.done')}
-              variant="secondary"
-              onPress={() => onFinished('saved')}
-            />
+            <Button large label={t('logging.done')} onPress={() => onFinished('saved')} />
           )}
         </View>
       </KeyboardAvoidingView>

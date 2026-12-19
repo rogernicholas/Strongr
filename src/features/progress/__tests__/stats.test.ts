@@ -7,6 +7,7 @@ import {
   exercisePoints,
   inRange,
   summarizeBodyweight,
+  sessionValue,
   summarizeExercise,
 } from '../stats';
 
@@ -91,5 +92,11 @@ describe('stats', () => {
     ]);
     expect(points.map((p) => p.value)).toEqual([78, 77]);
     expect(summarizeBodyweight(points)).toEqual({ current: 77, lowest: 77, highest: 78 });
+  });
+});
+
+describe('top set metric', () => {
+  it('plots the heaviest working weight of each session', () => {
+    expect(sessionValue([set(100, 2, true), set(80, 12), set(85, 8)], 'topSet')).toBe(85);
   });
 });

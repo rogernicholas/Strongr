@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { useTranslation } from '@/core/i18n';
-import { useTheme } from '@/core/theme';
+import { fonts, useTheme } from '@/core/theme';
 import type { StatsTarget } from '@/features/progress';
 import { BackupSection } from '@/features/backup';
 import { AboutScreen, SettingsScreen } from '@/features/settings';
@@ -63,6 +63,8 @@ export function RootNavigation() {
         screenOptions={{
           contentStyle: { backgroundColor: theme.colors.background },
           headerShadowVisible: false,
+          // Screen titles use the logo's typeface, like the redesigned pages.
+          headerTitleStyle: { fontFamily: fonts.logo, fontSize: 24 },
         }}
       >
         <Stack.Screen name="Main" component={MainScreen} options={{ headerShown: false }} />
@@ -83,7 +85,7 @@ export function RootNavigation() {
         <Stack.Screen
           name="LogWorkout"
           component={LogWorkoutScreen}
-          options={({ route }) => ({ title: route.params.title ?? t('logging.title') })}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="WorkoutDone"
@@ -98,14 +100,7 @@ export function RootNavigation() {
         <Stack.Screen
           name="StatsDetail"
           component={StatsDetailScreen}
-          options={({ route }) => ({
-            title:
-              route.params.target.kind === 'exercise'
-                ? route.params.target.name
-                : t(
-                    route.params.target.kind === 'overview' ? 'stats.overview' : 'stats.bodyweight',
-                  ),
-          })}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Settings"

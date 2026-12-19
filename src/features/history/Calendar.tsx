@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
 
 import {
+  formatDayDate,
   formatLongDate,
-  formatMonth,
   localDateKey,
   monthGrid,
   monthRange,
@@ -15,24 +14,23 @@ import { useDb } from '@/core/db';
 import { useTranslation } from '@/core/i18n';
 import { useSettings } from '@/core/settings';
 import { useTheme } from '@/core/theme';
+import { formatWeight } from '@/core/format';
 import { useFormatSet } from '@/core/useFormatSet';
 import { formatNumber, fromDisplayWeight, toDisplayWeight } from '@/core/units';
 import { createBodyweightRepository, createWorkoutRepository, type Workout } from '@/data';
-import { AppText, BodyweightDialog, Card, Screen, useDialog } from '@/ui';
+import { AppText, BodyweightDialog, DayDot, IconButton, Screen, useDialog } from '@/ui';
 
-/** Workout-day dot: a small square with the logo dot's corner rounding (about 30%). */
-const DOT = 8;
-const DOT_RADIUS = 2.4;
+import { summarizeWorkoutCard } from './workoutCard';
 
-/** Monday-first short weekday names, e.g. ["Mon", …, "Sun"]. */
+/** Monday-first one-letter weekday names, e.g. ["M", …, "S"]. */
 function weekdayNames(language: string): string[] {
-  const fmt = new Intl.DateTimeFormat(language, { weekday: 'short' });
+  const fmt = new Intl.DateTimeFormat(language, { weekday: 'narrow' });
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 9, 12 + i)));
 }
 
 interface Props {
-  /** Shown under the day's workouts, e.g. the export link. */
-  footer?: ReactNode;
+  /** Shown at the right of the selected day's heading, e.g. the export link. */
+  action?: ReactNode;
   /** Change this to reload, e.g. when the screen regains focus. */
   reloadToken?: number;
   /** Pad for the status bar; for use without a header. */
@@ -44,8 +42,9 @@ interface Props {
 }
 
 const WEEK_CELL = 48;
+const DAY_CELL = 46;
 
-export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }: Props) {
+export function Calendar({ action, reloadToken, top, onChanged, onOpenWorkout }: Props) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const dialog = useDialog();
@@ -66,7 +65,13 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [version, setVersion] = useState(0);
   const [bodyweightVersion, setBodyweightVersion] = useState(0);
-  const [bodyweights, setBodyweights] = useState<Map<string, number>>(new Map());
+  const [bodyweightList, setBodyweightList] = useState<{ weekStart: string; weightKg: number }[]>(
+    [],
+  );
+  const bodyweights = useMemo(
+    () => new Map(bodyweightList.map((b) => [b.weekStart, b.weightKg])),
+    [bodyweightList],
+  );
   const [editingWeek, setEditingWeek] = useState<string | null>(null);
   // Bumped on open so the dialog remounts with fresh text but still fades out on close.
   const [dialogKey, setDialogKey] = useState(0);
@@ -87,9 +92,7 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
     let active = true;
     void createBodyweightRepository(db)
       .list()
-      .then(
-        (list) => active && setBodyweights(new Map(list.map((b) => [b.weekStart, b.weightKg]))),
-      );
+      .then((list) => active && setBodyweightList(list));
     return () => {
       active = false;
     };
@@ -139,14 +142,11 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
   const todayKey = localDateKey(today);
   const dayWorkouts = byDay.get(selected) ?? [];
   const arrow = (delta: number, label: string) => (
-    <Pressable
-      accessibilityRole="button"
+    <IconButton
+      icon={delta < 0 ? 'chevronLeft' : 'chevronRight'}
       accessibilityLabel={label}
       onPress={() => shiftMonth(delta)}
-      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <AppText style={{ fontSize: 24 }}>{delta < 0 ? '‹' : '›'}</AppText>
-    </Pressable>
+    />
   );
 
   function weekCell(week: (Date | null)[]) {
@@ -154,6 +154,10 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
     if (!firstDay) return <View style={{ width: WEEK_CELL }} />;
     const weekStart = weekStartKey(firstDay);
     const kg = bodyweights.get(weekStart);
+    // Weeks that haven't started yet get no cell; there is nothing to weigh in for.
+    if (kg === undefined && weekStart > weekStartKey(today)) {
+      return <View style={{ width: WEEK_CELL, marginLeft: 4 }} />;
+    }
     return (
       <Pressable
         accessibilityRole="button"
@@ -164,21 +168,23 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
         }}
         style={({ pressed }) => ({
           width: WEEK_CELL,
-          height: 40,
+          height: 38,
           marginLeft: 4,
           borderRadius: theme.radius.sm,
           alignItems: 'center',
           justifyContent: 'center',
-          borderWidth: 1,
-          borderColor: theme.colors.border,
-          backgroundColor: theme.colors.surface,
+          borderWidth: kg === undefined ? 1 : 0,
+          borderStyle: 'dashed',
+          borderColor: theme.colors.subtle,
+          backgroundColor: kg === undefined ? theme.colors.well : theme.colors.raised,
           opacity: pressed ? 0.6 : 1,
         })}
       >
         <AppText
           style={{
-            fontSize: 13,
-            color: kg === undefined ? theme.colors.textMuted : theme.colors.text,
+            fontSize: kg === undefined ? 18 : 13,
+            fontWeight: '600',
+            color: kg === undefined ? theme.colors.accent : theme.colors.text,
           }}
         >
           {kg === undefined ? '+' : formatNumber(toDisplayWeight(kg, unit), 1)}
@@ -189,32 +195,56 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
 
   return (
     <Screen top={top}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          marginTop: 8,
+          marginBottom: 8,
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <AppText variant="display" accessibilityRole="header" numberOfLines={1}>
+            {new Intl.DateTimeFormat(i18n.language, {
+              month: 'long',
+              ...(month.year === today.getFullYear() ? {} : { year: 'numeric' }),
+            }).format(new Date(month.year, month.month, 1))}
+          </AppText>
+          <AppText variant="muted" style={{ fontSize: 15 }}>
+            {t('history.monthCount', { count: workouts.length })}
+          </AppText>
+        </View>
         {arrow(-1, t('history.previousMonth'))}
-        <AppText variant="heading">
-          {formatMonth(new Date(month.year, month.month, 1), i18n.language)}
-        </AppText>
         {arrow(1, t('history.nextMonth'))}
       </View>
 
-      <View>
-        <View style={{ flexDirection: 'row' }}>
-          {weekdays.map((name) => (
-            <AppText key={name} variant="label" style={{ flex: 1, textAlign: 'center' }}>
+      <View
+        style={{
+          padding: 12,
+          paddingTop: 16,
+          borderRadius: theme.radius.lg,
+          backgroundColor: theme.colors.surface,
+        }}
+      >
+        <View style={{ flexDirection: 'row', marginBottom: 6 }}>
+          {weekdays.map((name, i) => (
+            <AppText key={i} variant="label" style={{ flex: 1, textAlign: 'center' }}>
               {name}
             </AppText>
           ))}
-          <AppText variant="label" style={{ width: WEEK_CELL, textAlign: 'center' }}>
-            {unit}
+          <AppText variant="label" style={{ width: WEEK_CELL + 4, textAlign: 'center' }}>
+            {unit.toUpperCase()}
           </AppText>
         </View>
         {monthGrid(month.year, month.month).map((week, wi) => (
           <View key={wi} style={{ flexDirection: 'row', alignItems: 'center' }}>
             {week.map((day, di) => {
-              if (!day) return <View key={di} style={{ flex: 1, height: 48 }} />;
+              if (!day) return <View key={di} style={{ flex: 1, height: DAY_CELL }} />;
               const key = localDateKey(day);
               const isSelected = key === selected;
               const hasWorkout = byDay.has(key);
+              const future = key > todayKey;
               return (
                 <Pressable
                   key={di}
@@ -224,33 +254,39 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
                   onPress={() => setSelected(key)}
                   style={{
                     flex: 1,
-                    height: 48,
-                    margin: 1,
-                    borderRadius: theme.radius.sm,
+                    height: DAY_CELL,
+                    margin: 2,
+                    borderRadius: theme.radius.md,
                     alignItems: 'center',
                     justifyContent: 'center',
                     backgroundColor: isSelected ? theme.colors.accent : 'transparent',
-                    borderWidth: key === todayKey ? 1 : 0,
+                    borderWidth: key === todayKey && !isSelected ? 2 : 0,
                     borderColor: theme.colors.accent,
                   }}
                 >
                   <AppText
-                    style={{ color: isSelected ? theme.colors.onAccent : theme.colors.text }}
+                    style={{
+                      fontSize: 16,
+                      fontWeight: isSelected || key === todayKey ? '700' : '400',
+                      color: isSelected
+                        ? theme.colors.onAccent
+                        : future
+                          ? theme.colors.textMuted
+                          : theme.colors.text,
+                      opacity: future && !isSelected ? 0.6 : 1,
+                    }}
                   >
                     {day.getDate()}
                   </AppText>
-                  {/* Drawn with SVG so the rounded corners show on every phone; a View's
-                      small border radius came out square on Android. */}
-                  <Svg width={DOT} height={DOT} style={{ marginTop: 2 }}>
-                    {hasWorkout ? (
-                      <Rect
-                        width={DOT}
-                        height={DOT}
-                        rx={DOT_RADIUS}
-                        fill={isSelected ? theme.colors.onAccent : theme.colors.primary}
-                      />
-                    ) : null}
-                  </Svg>
+                  <DayDot
+                    color={
+                      hasWorkout
+                        ? isSelected
+                          ? theme.colors.onAccent
+                          : theme.colors.primary
+                        : null
+                    }
+                  />
                 </Pressable>
               );
             })}
@@ -259,49 +295,103 @@ export function Calendar({ footer, reloadToken, top, onChanged, onOpenWorkout }:
         ))}
       </View>
 
-      <AppText variant="label">
-        {formatLongDate(parseDateKey(selected), i18n.language).toUpperCase()}
-      </AppText>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginTop: 4,
+        }}
+      >
+        <AppText variant="label" style={{ flex: 1 }}>
+          {formatDayDate(parseDateKey(selected), i18n.language).toUpperCase()}
+        </AppText>
+        {action}
+      </View>
       {dayWorkouts.length === 0 ? (
         <AppText variant="muted">{t('history.restDay')}</AppText>
       ) : (
-        dayWorkouts.map((workout) => (
-          <Card
-            key={workout.id}
-            accessibilityLabel={workout.name ?? t('logging.editTitle')}
-            onPress={onOpenWorkout ? () => onOpenWorkout(workout) : undefined}
-            onLongPress={() => void confirmDelete(workout)}
-          >
-            <AppText
-              accessibilityRole="header"
-              style={{
-                fontSize: 22,
-                lineHeight: 28,
-                fontWeight: '700',
-                color: theme.colors.accent,
-                marginBottom: 10,
-              }}
+        dayWorkouts.map((workout) => {
+          const card = summarizeWorkoutCard(workout, bodyweightList);
+          const meta = [
+            card.minutes === null ? null : t('done.minutes', { count: card.minutes }),
+            t('logging.setCount', { count: card.workingSets }),
+            card.kcal === null ? null : t('stats.kcal', { value: card.kcal }),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
+            <Pressable
+              key={workout.id}
+              accessibilityRole="button"
+              accessibilityLabel={workout.name ?? t('logging.editTitle')}
+              onPress={onOpenWorkout ? () => onOpenWorkout(workout) : undefined}
+              onLongPress={() => void confirmDelete(workout)}
+              style={({ pressed }) => ({
+                padding: 16,
+                paddingLeft: 18,
+                gap: 6,
+                borderRadius: theme.radius.lg,
+                borderLeftWidth: 4,
+                borderColor: theme.colors.accent,
+                backgroundColor: pressed ? theme.colors.raised : theme.colors.surface,
+              })}
             >
-              {workout.name ?? t('logging.title')}
-            </AppText>
-            <View style={{ gap: 8 }}>
-              {workout.exercises
-                .filter((e) => e.sets.length > 0)
-                .map((e) => (
-                  <AppText key={e.id} style={{ lineHeight: 23 }}>
-                    <AppText style={{ fontWeight: '600' }}>{e.exerciseName}</AppText>
-                    {'  '}
-                    {e.sets.map(formatSet).join(', ')}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 2,
+                }}
+              >
+                <AppText
+                  variant="display"
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  style={{
+                    fontSize: 26,
+                    lineHeight: 34,
+                    color: theme.colors.accent,
+                    flexShrink: 1,
+                  }}
+                >
+                  {workout.name ?? t('logging.title')}
+                </AppText>
+                <AppText variant="muted">{meta}</AppText>
+              </View>
+              {card.rows.map((row) => (
+                <View
+                  key={row.id}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 26 }}
+                >
+                  <AppText numberOfLines={1} style={{ flex: 1, fontSize: 16 }}>
+                    {row.name}
                   </AppText>
-                ))}
-            </View>
-            <AppText variant="muted" style={{ marginTop: 8 }}>
-              {t('history.longPressHint')}
-            </AppText>
-          </Card>
-        ))
+                  {row.reps ? (
+                    <AppText variant="muted" style={{ fontSize: 15 }}>
+                      {row.reps.join(' · ')}
+                    </AppText>
+                  ) : (
+                    <AppText variant="muted" style={{ fontSize: 15, flexShrink: 1 }}>
+                      {row.other.map(formatSet).join(', ')}
+                    </AppText>
+                  )}
+                  {row.topKg !== null ? (
+                    <AppText style={{ fontWeight: '700', minWidth: 64, textAlign: 'right' }}>
+                      {formatWeight(row.topKg, unit)}
+                    </AppText>
+                  ) : null}
+                </View>
+              ))}
+              <AppText variant="muted" style={{ marginTop: 4, fontSize: 13 }}>
+                {t('history.longPressHint')}
+              </AppText>
+            </Pressable>
+          );
+        })
       )}
-      {footer}
       <BodyweightDialog
         key={dialogKey}
         weekStart={editingWeek}

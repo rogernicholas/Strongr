@@ -25,6 +25,11 @@ export interface Theme {
     danger: string;
     /** Dims the screen behind dialogs. */
     backdrop: string;
+    /** Darker wells inside a card: number inputs, the selected tab of a quiet segment. */
+    well: string;
+    /** Very dark red and teal tints for badges and the next-time card. */
+    primaryTint: string;
+    accentTint: string;
   };
   spacing: (n: number) => number;
   /** Corner radii: sm for small cells, md for buttons, cards and fields, lg for dialogs. */
@@ -95,10 +100,13 @@ export const darkTheme: Theme = {
     subtle: palette.line,
     danger: palette.redSoft,
     backdrop: 'rgba(11, 12, 24, 0.82)',
+    well: palette.ink,
+    primaryTint: '#24141F',
+    accentTint: '#143044',
   },
   spacing,
-  radius: { sm: 10, md: 14, lg: 22, pill: 999 },
-  buttonHeight: 52,
+  radius: { sm: 10, md: 16, lg: 22, pill: 999 },
+  buttonHeight: 54,
   minTouch: 48,
 };
 

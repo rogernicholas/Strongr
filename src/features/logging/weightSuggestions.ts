@@ -1,4 +1,4 @@
-import { workingSets } from '@/core/training';
+import { readyForMoreKg } from '@/core/training';
 import { formatNumber, toDisplayWeight, type WeightUnit } from '@/core/units';
 import type { Workout } from '@/data';
 
@@ -24,11 +24,8 @@ export function suggestWeightIncreases(
 ): WeightSuggestion[] {
   const suggestions: WeightSuggestion[] = [];
   for (const exercise of workout.exercises) {
-    const sets = workingSets(exercise.sets).filter((s) => s.weightKg !== null && s.reps !== null);
-    if (sets.length === 0) continue;
-    const top = Math.max(...sets.map((s) => s.weightKg!));
-    if (!(top > 0) || !sets.filter((s) => s.weightKg === top).every((s) => s.reps! >= targetReps))
-      continue;
+    const top = readyForMoreKg(exercise.sets, targetReps);
+    if (top === null) continue;
     const next = toDisplayWeight(top, unit) + weightStep(unit);
     suggestions.push({
       exerciseName: exercise.exerciseName,

@@ -6,6 +6,13 @@ import type { RootStackParamList } from './navigation';
 
 export function StatsDetailScreen({
   route,
+  navigation,
 }: NativeStackScreenProps<RootStackParamList, 'StatsDetail'>) {
-  return <StatsDetail target={route.params.target} />;
+  return (
+    <StatsDetail
+      target={route.params.target}
+      onBack={() => navigation.goBack()}
+      onOpenWorkout={(workoutId) => navigation.navigate('LogWorkout', { workoutId, mode: 'edit' })}
+    />
+  );
 }

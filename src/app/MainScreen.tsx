@@ -66,7 +66,11 @@ export function MainScreen({ navigation }: NativeStackScreenProps<RootStackParam
         onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
       >
         <View style={{ width }}>
-          <HomePage navigation={navigation} reloadToken={reloadToken} />
+          <HomePage
+            navigation={navigation}
+            reloadToken={reloadToken}
+            onOpenCalendar={() => goTo(1)}
+          />
         </View>
         <View style={{ width }}>
           <Calendar
@@ -80,15 +84,20 @@ export function MainScreen({ navigation }: NativeStackScreenProps<RootStackParam
                 title: workout.name ?? t('logging.editTitle'),
               })
             }
-            footer={<ExportButton />}
+            action={<ExportButton />}
           />
         </View>
         <View style={{ width }}>
           <Screen top>
-            <AppText variant="title">{t('stats.title')}</AppText>
+            <AppText
+              variant="display"
+              accessibilityRole="header"
+              style={{ marginTop: 8, marginBottom: 4 }}
+            >
+              {t('stats.title')}
+            </AppText>
             <StatsList
               reloadToken={reloadToken}
-              onChanged={onChanged}
               onOpen={(target) => navigation.navigate('StatsDetail', { target })}
             />
           </Screen>

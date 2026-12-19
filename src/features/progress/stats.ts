@@ -1,14 +1,21 @@
 import { parseDateKey } from '@/core/dates';
-import { allSetsScore, bestE1rm, sessionVolume, workingSets as working } from '@/core/training';
+import {
+  allSetsScore,
+  bestE1rm,
+  sessionVolume,
+  topSetKg,
+  workingSets as working,
+} from '@/core/training';
 import type { Bodyweight, ExerciseSession, LoggedSet } from '@/data';
 
 const DAY = 24 * 60 * 60 * 1000;
 
 /**
- * What the exercise graph plots per session: the All sets score (average e1RM over
- * working sets), total volume, or most reps for exercises logged without weight.
+ * What the exercise graph plots per session: the heaviest working set, the All sets score
+ * (average e1RM over working sets, shown as Est. 1RM), total volume, or most reps for
+ * exercises logged without weight.
  */
-export type Metric = 'allSets' | 'volume' | 'reps';
+export type Metric = 'topSet' | 'allSets' | 'volume' | 'reps';
 export type Range = '1m' | '6m' | '1y' | 'all';
 
 const RANGE_DAYS: Record<Exclude<Range, 'all'>, number> = { '1m': 30, '6m': 182, '1y': 365 };
@@ -28,6 +35,8 @@ function maxOf(values: (number | null)[]): number | null {
 /** One session's value for a metric; warm-ups never count. */
 export function sessionValue(sets: readonly LoggedSet[], metric: Metric): number | null {
   switch (metric) {
+    case 'topSet':
+      return topSetKg(sets);
     case 'allSets':
       return allSetsScore(sets);
     case 'volume':

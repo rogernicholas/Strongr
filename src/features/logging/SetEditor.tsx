@@ -56,53 +56,84 @@ export function SetEditor(props: Props) {
     (v) => v !== null,
   );
 
+  // Every field is a dark box; two boxes share a row (kg and reps, min and km, RPE alone).
+  const fields = [
+    tracks.weight ? (
+      <NumberStepper
+        key="weight"
+        variant="box"
+        label={unit}
+        value={weight}
+        onChangeText={setWeight}
+        step={weightStep(unit)}
+        decimals
+      />
+    ) : null,
+    tracks.reps ? (
+      <NumberStepper
+        key="reps"
+        variant="box"
+        label={t('logging.reps')}
+        value={reps}
+        onChangeText={setReps}
+        step={1}
+      />
+    ) : null,
+    tracks.time ? (
+      <NumberStepper
+        key="time"
+        variant="box"
+        label={cardio ? t('logging.minutes') : t('logging.seconds')}
+        value={duration}
+        onChangeText={setDuration}
+        step={cardio ? 1 : 15}
+        decimals={cardio}
+      />
+    ) : null,
+    tracks.distance ? (
+      <NumberStepper
+        key="distance"
+        variant="box"
+        label={cardio ? 'km' : t('logging.meters')}
+        value={distance}
+        onChangeText={setDistance}
+        step={cardio ? 0.5 : 100}
+        decimals
+      />
+    ) : null,
+    rpeEnabled ? (
+      <NumberStepper
+        key="rpe"
+        variant="box"
+        label="RPE"
+        value={rpe}
+        onChangeText={setRpe}
+        step={0.5}
+        decimals
+      />
+    ) : null,
+  ].filter((field) => field !== null);
+  const rows = Array.from({ length: Math.ceil(fields.length / 2) }, (_, i) =>
+    fields.slice(i * 2, i * 2 + 2),
+  );
+
   return (
     <View style={{ gap: 12 }}>
-      {tracks.weight || tracks.reps ? (
-        <View style={{ gap: 8 }}>
-          {tracks.weight ? (
-            <NumberStepper
-              label={unit}
-              value={weight}
-              onChangeText={setWeight}
-              step={weightStep(unit)}
-              decimals
-            />
-          ) : null}
-          {tracks.reps ? (
-            <NumberStepper label={t('logging.reps')} value={reps} onChangeText={setReps} step={1} />
-          ) : null}
+      {rows.map((row, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+          {row}
         </View>
-      ) : null}
-      {tracks.time || tracks.distance ? (
-        <View style={{ gap: 8 }}>
-          {tracks.time ? (
-            <NumberStepper
-              label={cardio ? t('logging.minutes') : t('logging.seconds')}
-              value={duration}
-              onChangeText={setDuration}
-              step={cardio ? 1 : 15}
-              decimals={cardio}
-            />
-          ) : null}
-          {tracks.distance ? (
-            <NumberStepper
-              label={cardio ? 'km' : t('logging.meters')}
-              value={distance}
-              onChangeText={setDistance}
-              step={cardio ? 0.5 : 100}
-              decimals
-            />
-          ) : null}
-        </View>
-      ) : null}
-      {rpeEnabled ? (
-        <NumberStepper label="RPE" value={rpe} onChangeText={setRpe} step={0.5} decimals />
-      ) : null}
+      ))}
 
-      <Toggle label={t('logging.warmup')} value={isWarmup} onChange={setIsWarmup} />
+      <Toggle label={t('logging.warmup')} value={isWarmup} onChange={setIsWarmup} muted />
 
-      <Button label={submitLabel} onPress={() => onSubmit(input)} disabled={!valid} />
+      <Button
+        large
+        icon="check"
+        label={submitLabel}
+        onPress={() => onSubmit(input)}
+        disabled={!valid}
+      />
       {onDelete || onCancel ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {onCancel ? (

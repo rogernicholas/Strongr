@@ -1,4 +1,10 @@
-import { sessionChange, workingSets, workoutCalories, workoutLengthMs } from '@/core/training';
+import {
+  sessionChange,
+  sessionVolume,
+  workingSets,
+  workoutCalories,
+  workoutLengthMs,
+} from '@/core/training';
 import type { LoggedSet, Workout } from '@/data';
 
 /** i18n keys of the "good job" phrases; add or remove entries freely. */
@@ -39,6 +45,8 @@ export interface WorkoutSummary {
   calories: number | null;
   exercises: number;
   workingSets: number;
+  /** kg lifted in working sets (weight × reps); null when no set has both. */
+  volumeKg: number | null;
 }
 
 export function summarizeWorkout(workout: Workout, bodyweightKg: number | null): WorkoutSummary {
@@ -53,6 +61,7 @@ export function summarizeWorkout(workout: Workout, bodyweightKg: number | null):
     calories: bodyweightKg === null ? null : workoutCalories(bodyweightKg, workout),
     exercises: done.length,
     workingSets: done.reduce((n, e) => n + e.sets.filter((s) => !s.isWarmup).length, 0),
+    volumeKg: sessionVolume(done.flatMap((e) => e.sets)),
   };
 }
 

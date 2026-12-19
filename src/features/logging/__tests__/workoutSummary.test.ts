@@ -58,6 +58,7 @@ describe('workout summary', () => {
       calories: 300,
       exercises: 2,
       workingSets: 3,
+      volumeKg: 750,
     });
     expect(summarizeWorkout(workout, null).calories).toBeNull();
 
