@@ -201,7 +201,7 @@ export function HomePage({ navigation, reloadToken, onOpenCalendar }: Props) {
         }}
       >
         <View>
-          <AppText variant="logo" style={{ fontSize: 48, lineHeight: 56 }}>
+          <AppText variant="logo" style={{ fontSize: 58, lineHeight: 66 }}>
             {t('app.name')}
             <Text style={{ color: theme.colors.primary }}>.</Text>
           </AppText>
