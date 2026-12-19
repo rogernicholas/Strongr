@@ -51,6 +51,24 @@ export function allSetsScore(sets: readonly TrainingSet[]): number | null {
   return all.length ? all.reduce((a, b) => a + b, 0) / all.length : null;
 }
 
+/**
+ * The heaviest working weight (kg) when every working set at that weight reached
+ * `targetReps`: ready for one step more. Null otherwise.
+ */
+export function readyForMoreKg(sets: readonly TrainingSet[], targetReps: number): number | null {
+  const lifted = workingSets(sets).filter((s) => s.weightKg !== null && s.reps !== null);
+  if (lifted.length === 0) return null;
+  const top = Math.max(...lifted.map((s) => s.weightKg!));
+  if (!(top > 0)) return null;
+  return lifted.filter((s) => s.weightKg === top).every((s) => s.reps! >= targetReps) ? top : null;
+}
+
+/** Heaviest working weight in a session (kg); null without weights. */
+export function topSetKg(sets: readonly TrainingSet[]): number | null {
+  const weights = workingSets(sets).flatMap((s) => (s.weightKg === null ? [] : [s.weightKg]));
+  return weights.length ? Math.max(...weights) : null;
+}
+
 /** Total kg lifted in working sets (weight × reps). Null when no set has both. */
 export function sessionVolume(sets: readonly TrainingSet[]): number | null {
   const lifted = workingSets(sets).filter((s) => s.weightKg !== null && s.reps !== null);

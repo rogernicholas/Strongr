@@ -10,7 +10,7 @@ interface Props {
   since: number;
 }
 
-/** Time since the workout started, shown at the right of the rest timer. */
+/** Time since the workout started, big at the top right of the workout screen. */
 export function WorkoutTimer({ since }: Props) {
   const { t } = useTranslation();
   const [now, setNow] = useState(Date.now);
@@ -21,12 +21,8 @@ export function WorkoutTimer({ since }: Props) {
   }, []);
 
   return (
-    <View
-      accessibilityLabel={`${t('logging.elapsed')} ${formatClock((now - since) / 1000)}`}
-      style={{ marginLeft: 'auto', alignItems: 'flex-end' }}
-    >
-      <AppText variant="label">{t('logging.elapsed').toUpperCase()}</AppText>
-      <AppText variant="stat" style={{ fontVariant: ['tabular-nums'] }}>
+    <View accessibilityLabel={`${t('logging.elapsed')} ${formatClock((now - since) / 1000)}`}>
+      <AppText style={{ fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
         {formatClock((now - since) / 1000)}
       </AppText>
     </View>

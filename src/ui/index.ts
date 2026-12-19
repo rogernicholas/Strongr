@@ -15,3 +15,7 @@ export { Sparkline } from './Sparkline';
 export { TabBar } from './TabBar';
 export { TextField } from './TextField';
 export { Toggle } from './Toggle';
+export { Icon, type IconName } from './Icon';
+export { IconButton } from './IconButton';
+export { ScreenHeader } from './ScreenHeader';
+export { DayDot } from './DayDot';

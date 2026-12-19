@@ -5,8 +5,10 @@ import {
   bodyweightFor,
   estimate1Rm,
   estimateCalories,
+  readyForMoreKg,
   sessionChange,
   sessionVolume,
+  topSetKg,
   workingSets,
   workoutCalories,
   workoutLengthMs,
@@ -110,5 +112,18 @@ describe('training maths', () => {
     expect(workoutCalories(80, workout(cardio('treadmill_run', 1800, 5000)))).toBe(400);
     // Custom cardio without a seed: MET 7.
     expect(workoutCalories(80, workout(cardio(null, 1800, null)))).toBeCloseTo(280);
+  });
+});
+
+describe('readyForMoreKg and topSetKg', () => {
+  it('finds the top working weight, ignoring warm-ups', () => {
+    expect(topSetKg([set(100, 3, true), set(80, 12), set(82.5, 8)])).toBe(82.5);
+    expect(topSetKg([set(null, 12)])).toBeNull();
+  });
+
+  it('is ready for more only when every set at the top weight hit the target', () => {
+    expect(readyForMoreKg([set(60, 12), set(80, 12), set(80, 12)], 12)).toBe(80);
+    expect(readyForMoreKg([set(80, 12), set(80, 11)], 12)).toBeNull();
+    expect(readyForMoreKg([set(null, 20)], 12)).toBeNull();
   });
 });

@@ -6,10 +6,12 @@ interface Props {
   values: readonly number[];
   width?: number;
   height?: number;
+  /** Line colour; teal by default. */
+  color?: string;
 }
 
 /** A small trend line with no axes, for list cards. Nothing with fewer than two values. */
-export function Sparkline({ values, width = 72, height = 28 }: Props) {
+export function Sparkline({ values, width = 72, height = 28, color }: Props) {
   const theme = useTheme();
   if (values.length < 2) return null;
   const min = Math.min(...values);
@@ -27,7 +29,7 @@ export function Sparkline({ values, width = 72, height = 28 }: Props) {
       <Polyline
         points={points}
         fill="none"
-        stroke={theme.colors.accent}
+        stroke={color ?? theme.colors.accent}
         strokeWidth={2}
         strokeLinejoin="round"
         strokeLinecap="round"

@@ -12,18 +12,16 @@ interface Props {
   /** Another exercise is open: the gap is a changeover, not rest, so there is nothing to log. */
   changeover: boolean;
   onLog(seconds: number): void;
-  /** Draw a thin line after it, before the workout time. */
-  divider: boolean;
 }
 
 /** After this long the phone was probably put away; the timer hides itself. */
 const MAX_SECONDS = 60 * 60;
 
 /**
- * Counts up from the last logged set, inside the workout screen's timer card. The next
- * set of the same exercise saves the rest by itself; Log rest saves it now.
+ * Counts up from the last logged set, in a card above Finish. The next set of the same
+ * exercise saves the rest by itself; Log rest saves it now.
  */
-export function RestTimer({ since, changeover, onLog, divider }: Props) {
+export function RestTimer({ since, changeover, onLog }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [now, setNow] = useState(Date.now);
@@ -37,26 +35,41 @@ export function RestTimer({ since, changeover, onLog, divider }: Props) {
   if (seconds > MAX_SECONDS) return null;
 
   return (
-    <>
-      <View style={{ flex: 1 }}>
-        <AppText variant="label">
-          {t(changeover ? 'logging.changeover' : 'logging.rest').toUpperCase()}
-        </AppText>
-        <AppText
-          variant="stat"
-          style={{ color: theme.colors.accent, fontVariant: ['tabular-nums'] }}
-        >
-          {formatClock(seconds)}
-        </AppText>
-      </View>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        minHeight: 64,
+        paddingVertical: 10,
+        paddingLeft: 18,
+        paddingRight: 12,
+        borderRadius: theme.radius.lg,
+        backgroundColor: theme.colors.surface,
+      }}
+    >
+      <AppText variant="label" style={{ marginTop: 6 }}>
+        {t(changeover ? 'logging.changeover' : 'logging.rest').toUpperCase()}
+      </AppText>
+      <AppText
+        style={{
+          flex: 1,
+          fontSize: 28,
+          fontWeight: '700',
+          color: theme.colors.accent,
+          fontVariant: ['tabular-nums'],
+        }}
+      >
+        {formatClock(seconds)}
+      </AppText>
       {changeover ? null : (
         <Pressable
           accessibilityRole="button"
           onPress={() => onLog(seconds)}
           hitSlop={8}
           style={({ pressed }) => ({
-            minHeight: 40,
-            paddingHorizontal: 16,
+            minHeight: 44,
+            paddingHorizontal: 20,
             borderRadius: theme.radius.pill,
             justifyContent: 'center',
             backgroundColor: pressed ? theme.colors.surface : theme.colors.raised,
@@ -67,16 +80,6 @@ export function RestTimer({ since, changeover, onLog, divider }: Props) {
           </AppText>
         </Pressable>
       )}
-      {divider ? (
-        <View
-          style={{
-            width: 1,
-            alignSelf: 'stretch',
-            marginHorizontal: 16,
-            backgroundColor: theme.colors.subtle,
-          }}
-        />
-      ) : null}
-    </>
+    </View>
   );
 }

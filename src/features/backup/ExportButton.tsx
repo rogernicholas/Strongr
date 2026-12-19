@@ -53,6 +53,11 @@ export function ExportButton() {
   }
 
   return (
-    <LinkButton label={t('backup.exportTxt')} disabled={busy} onPress={() => void exportAll()} />
+    <LinkButton
+      variant="accent"
+      label={t('backup.exportShort')}
+      disabled={busy}
+      onPress={() => void exportAll()}
+    />
   );
 }

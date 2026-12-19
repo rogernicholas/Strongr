@@ -20,6 +20,11 @@ export function formatLongDate(date: Date, language: string): string {
   }).format(date);
 }
 
+/** "Friday, December 18" (no year) in the given language. */
+export function formatDayDate(date: Date, language: string): string {
+  return formatter(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+}
+
 /** "14 Oct", or "14 Oct 2025" when not in the current year. */
 export function formatShortDate(date: Date, language: string, now = new Date()): string {
   return formatter(language, {

@@ -49,3 +49,35 @@ export function formatSetShort(
   if (set.durationS !== null) parts.push(formatDuration(set.durationS));
   return parts.join(' · ');
 }
+
+/** "75 kg", "22.5 kg", "165 lb". */
+export function formatWeight(kg: number, unit: WeightUnit): string {
+  return `${formatNumber(toDisplayWeight(kg, unit), 2)} ${unit}`;
+}
+
+/** Total lifted: "850 kg", "2.6 t" from a tonne; "1870 lb", "12.4k lb" from 10000 lb. */
+export function formatVolume(kg: number, unit: WeightUnit): string {
+  if (unit === 'kg')
+    return kg >= 1000 ? `${formatNumber(kg / 1000, 1)} t` : `${formatNumber(kg, 0)} kg`;
+  const lb = toDisplayWeight(kg, unit);
+  return lb >= 10_000 ? `${formatNumber(lb / 1000, 1)}k lb` : `${formatNumber(lb, 0)} lb`;
+}
+
+/**
+ * Compact text for a set in a table whose columns already say kg and reps: "75 × 12".
+ * Sets without both weight and reps fall back to formatSetShort.
+ */
+export function formatSetCompact(
+  set: SetValues,
+  unit: WeightUnit,
+  reps: (count: number) => string,
+): string {
+  if (
+    set.weightKg !== null &&
+    set.reps !== null &&
+    set.durationS === null &&
+    set.distanceM === null
+  )
+    return `${formatNumber(toDisplayWeight(set.weightKg, unit), 2)} × ${set.reps}`;
+  return formatSetShort(set, unit, reps);
+}

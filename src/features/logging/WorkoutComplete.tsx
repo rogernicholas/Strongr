@@ -6,6 +6,7 @@ import { weekStartKey } from '@/core/dates';
 import { useDb, type Db } from '@/core/db';
 import { useTranslation } from '@/core/i18n';
 import { useSettings } from '@/core/settings';
+import { formatVolume } from '@/core/format';
 import { fonts, useTheme } from '@/core/theme';
 import { bodyweightFor } from '@/core/training';
 import { formatNumber } from '@/core/units';
@@ -15,7 +16,7 @@ import {
   type LoggedSet,
   type Workout,
 } from '@/data';
-import { AppText, Button, Card } from '@/ui';
+import { AppText, Button, Icon } from '@/ui';
 
 import { suggestWeightIncreases, type WeightSuggestion } from './weightSuggestions';
 import {
@@ -34,6 +35,9 @@ interface Props {
 
 interface State {
   phrase: number;
+  /** Routine name (or null) and start time, for the badge. */
+  name: string | null;
+  startedAt: number;
   summary: WorkoutSummary;
   progression: ExerciseProgression[];
   suggestions: WeightSuggestion[];
@@ -50,7 +54,7 @@ async function previousSessions(db: Db, w: Workout): Promise<Record<string, Logg
 
 /** "Good job" screen shown after a workout is saved. */
 export function WorkoutComplete({ workoutId, onDone }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const db = useDb();
   const { settings } = useSettings();
@@ -72,6 +76,8 @@ export function WorkoutComplete({ workoutId, onDone }: Props) {
       const kg = bodyweightFor(bodyweights, weekStartKey(new Date(workout.startedAt)));
       setState({
         phrase: phraseIndex(count),
+        name: workout.name,
+        startedAt: workout.startedAt,
         summary: summarizeWorkout(workout, kg),
         progression: exerciseProgression(workout, previous),
         suggestions: weightSuggestions
@@ -84,19 +90,6 @@ export function WorkoutComplete({ workoutId, onDone }: Props) {
     };
   }, [db, workoutId, weightSuggestions, suggestAtReps, weightUnit]);
 
-  const stat = (value: string, label: string) => (
-    <View style={{ width: '48.5%' }}>
-      <Card>
-        <AppText variant="stat" style={{ textAlign: 'center' }}>
-          {value}
-        </AppText>
-        <AppText variant="label" style={{ textAlign: 'center' }}>
-          {label.toUpperCase()}
-        </AppText>
-      </Card>
-    </View>
-  );
-
   const changeText = (p: ExerciseProgression) => {
     if (p.first) return t('done.firstSession');
     if (p.change === null) return '–';
@@ -104,102 +97,168 @@ export function WorkoutComplete({ workoutId, onDone }: Props) {
     return t('done.change', { change: p.change > 0 ? `+${pct}` : pct });
   };
 
-  const section = (title: string, lines: { key: string; left: string; right?: string }[]) => (
-    <View style={{ gap: 4 }}>
-      <AppText variant="label" style={{ textAlign: 'center' }}>
-        {title.toUpperCase()}
-      </AppText>
-      {lines.map((line) =>
-        line.right === undefined ? (
-          <AppText key={line.key} variant="muted" style={{ textAlign: 'center' }}>
-            {line.left}
-          </AppText>
-        ) : (
-          <View key={line.key} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <AppText variant="muted" style={{ flex: 1 }}>
-              {line.left}
-            </AppText>
-            <AppText variant="muted">{line.right}</AppText>
-          </View>
-        ),
-      )}
-    </View>
-  );
+  if (!state) {
+    return <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }} />;
+  }
+
+  const { summary } = state;
+  const stats = [
+    {
+      value: String(Math.max(1, Math.round(summary.durationMs / 60_000))),
+      label: t('done.minUnit'),
+    },
+    { value: String(summary.workingSets), label: t('done.setsUnit') },
+    {
+      value: summary.volumeKg === null ? '–' : formatVolume(summary.volumeKg, weightUnit),
+      label: t('done.volume'),
+    },
+    {
+      value: summary.calories === null ? '–' : String(Math.round(summary.calories)),
+      label: t('done.kcalUnit'),
+    },
+  ];
+  const badge = [
+    state.name,
+    new Intl.DateTimeFormat(i18n.language, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(state.startedAt)),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const suggestionFor = (name: string) => state.suggestions.find((x) => x.exerciseName === name);
 
   return (
     <SafeAreaView
-      style={{ flex: 1, padding: theme.spacing(4), backgroundColor: theme.colors.background }}
+      style={{ flex: 1, padding: theme.spacing(5), backgroundColor: theme.colors.background }}
     >
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: theme.spacing(8) }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: theme.spacing(5) }}
       >
-        {state ? (
-          <>
-            <AppText
-              accessibilityRole="header"
-              style={{
-                fontFamily: fonts.logo,
-                fontSize: 44,
-                lineHeight: 52,
-                textAlign: 'center',
-                color: theme.colors.accent,
-              }}
-            >
-              {t(PHRASES[state.phrase]!)}
-            </AppText>
-            <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing(4) }}>
+          <View
+            style={{
+              alignSelf: 'flex-start',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              paddingHorizontal: 14,
+              paddingVertical: 7,
+              borderRadius: theme.radius.pill,
+              backgroundColor: theme.colors.accentTint,
+            }}
+          >
+            <Icon name="trophy" size={18} color={theme.colors.accent} />
+            <AppText style={{ color: theme.colors.accent, fontWeight: '700' }}>{badge}</AppText>
+          </View>
+          <AppText
+            accessibilityRole="header"
+            style={{
+              fontFamily: fonts.logo,
+              fontSize: 50,
+              lineHeight: 56,
+              color: theme.colors.accent,
+            }}
+          >
+            {t(PHRASES[state.phrase]!)}
+          </AppText>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              paddingVertical: 18,
+              borderRadius: theme.radius.lg,
+              backgroundColor: theme.colors.surface,
+            }}
+          >
+            {stats.map((stat, i) => (
               <View
+                key={i}
                 style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                  rowGap: 8,
+                  flex: 1,
+                  alignItems: 'center',
+                  borderLeftWidth: i === 0 ? 0 : 1,
+                  borderColor: theme.colors.subtle,
                 }}
               >
-                {stat(
-                  t('done.minutes', {
-                    count: Math.max(1, Math.round(state.summary.durationMs / 60_000)),
-                  }),
-                  t('done.duration'),
-                )}
-                {stat(
-                  state.summary.calories === null
-                    ? '–'
-                    : t('done.kcal', { value: Math.round(state.summary.calories) }),
-                  t('done.calories'),
-                )}
-                {stat(String(state.summary.exercises), t('done.exercises'))}
-                {stat(String(state.summary.workingSets), t('done.sets'))}
+                <AppText style={{ fontSize: 24, fontWeight: '700' }}>{stat.value}</AppText>
+                <AppText variant="muted">{stat.label}</AppText>
               </View>
-              {state.summary.calories === null ? (
-                <AppText variant="muted" style={{ textAlign: 'center' }}>
-                  {t('done.caloriesNeedBodyweight')}
-                </AppText>
-              ) : null}
-            </View>
-            {state.progression.length > 0
-              ? section(
-                  t('done.progress'),
-                  state.progression.map((p, i) => ({
-                    key: String(i),
-                    left: p.name,
-                    right: changeText(p),
-                  })),
-                )
-              : null}
-            {state.suggestions.length > 0
-              ? section(
-                  t('done.readyForMore'),
-                  state.suggestions.map((s, i) => ({
-                    key: String(i),
-                    left: t('done.suggestion', { name: s.exerciseName, weight: s.next }),
-                  })),
-                )
-              : null}
-          </>
+            ))}
+          </View>
+          {summary.calories === null ? (
+            <AppText variant="muted" style={{ textAlign: 'center' }}>
+              {t('done.caloriesNeedBodyweight')}
+            </AppText>
+          ) : null}
+        </View>
+
+        {state.progression.length > 0 ? (
+          <View
+            style={{
+              paddingHorizontal: 18,
+              borderRadius: theme.radius.lg,
+              backgroundColor: theme.colors.surface,
+            }}
+          >
+            {state.progression.map((p, i) => {
+              const up = p.change !== null && p.change > 0;
+              const down = p.change !== null && p.change < 0;
+              const color = up
+                ? theme.colors.accent
+                : down
+                  ? theme.colors.danger
+                  : theme.colors.textMuted;
+              const suggestion = suggestionFor(p.name);
+              return (
+                <View
+                  key={i}
+                  style={{
+                    paddingVertical: 14,
+                    gap: 4,
+                    borderTopWidth: i === 0 ? 0 : 1,
+                    borderColor: theme.colors.subtle,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <AppText numberOfLines={1} style={{ flex: 1, fontSize: 17 }}>
+                      {p.name}
+                    </AppText>
+                    {p.first || p.change === null ? null : (
+                      <Icon
+                        name={up ? 'trendUp' : down ? 'trendDown' : 'trendFlat'}
+                        size={18}
+                        color={color}
+                        strokeWidth={1.6}
+                      />
+                    )}
+                    <AppText style={{ fontWeight: '700', fontSize: 17, color }}>
+                      {changeText(p)}
+                    </AppText>
+                  </View>
+                  {suggestion ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Icon
+                        name="arrowUp"
+                        size={16}
+                        color={theme.colors.primary}
+                        strokeWidth={2.4}
+                      />
+                      <AppText style={{ color: theme.colors.primary }}>
+                        {t('done.tryNext', { weight: suggestion.next })}
+                      </AppText>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
         ) : null}
       </ScrollView>
-      <Button label={t('done.button')} onPress={onDone} />
+      <Button large label={t('done.button')} onPress={onDone} />
     </SafeAreaView>
   );
 }
