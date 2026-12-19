@@ -14,7 +14,7 @@ import {
   type Workout,
   type WorkoutExercise,
 } from '@/data';
-import { AppText, Button, ScreenHeader, useDialog } from '@/ui';
+import { AppText, Button, useDialog } from '@/ui';
 
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
@@ -33,8 +33,6 @@ interface Props {
   onAddExercises(): void;
   /** `cancelled`: the user threw the workout away, sets and all. */
   onFinished(result: 'saved' | 'discarded' | 'cancelled'): void;
-  /** The header's back arrow. */
-  onBack(): void;
 }
 
 type Previous = Record<string, LoggedSet[]>;
@@ -85,7 +83,7 @@ function KeepAwake() {
  * The same cards edit a finished workout.
  */
 export function LogWorkout(props: Props) {
-  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished, onBack } = props;
+  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished } = props;
   const live = mode === 'live';
   const { t } = useTranslation();
   const theme = useTheme();
@@ -252,13 +250,21 @@ export function LogWorkout(props: Props) {
       style={{ flex: 1, backgroundColor: theme.colors.background }}
     >
       {live ? <KeepAwake /> : null}
-      <ScreenHeader
-        title={title}
-        subtitle={subtitle}
-        backLabel={t('common.back')}
-        onBack={onBack}
-        right={timing ? <WorkoutTimer since={workout.startedAt} /> : null}
-      />
+      {/* No back arrow: the phone's back gesture leaves, and the workout stays in progress. */}
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+          <AppText
+            variant="display"
+            accessibilityRole="header"
+            numberOfLines={1}
+            style={{ flex: 1, fontSize: 22, lineHeight: 28 }}
+          >
+            {title}
+          </AppText>
+          {timing ? <WorkoutTimer since={workout.startedAt} /> : null}
+        </View>
+        <AppText variant="muted">{subtitle}</AppText>
+      </View>
       {/* One segment per exercise, filled by sets logged against last time's count. */}
       <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 20, paddingBottom: 4 }}>
         {order.map((id) => {

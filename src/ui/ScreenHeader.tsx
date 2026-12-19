@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/core/theme';
@@ -9,14 +8,12 @@ import { IconButton } from './IconButton';
 interface Props {
   title: string;
   subtitle?: string | null;
-  /** Shown at the right, e.g. the workout clock. */
-  right?: ReactNode;
   onBack(): void;
   backLabel: string;
 }
 
 /** Back arrow, a big title in the logo's typeface and a quiet line under it. */
-export function ScreenHeader({ title, subtitle, right, onBack, backLabel }: Props) {
+export function ScreenHeader({ title, subtitle, onBack, backLabel }: Props) {
   const theme = useTheme();
   return (
     <View
@@ -42,7 +39,6 @@ export function ScreenHeader({ title, subtitle, right, onBack, backLabel }: Prop
         </AppText>
         {subtitle ? <AppText variant="muted">{subtitle}</AppText> : null}
       </View>
-      {right ? <View style={{ paddingRight: theme.spacing(2) }}>{right}</View> : null}
     </View>
   );
 }
