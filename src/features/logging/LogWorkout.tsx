@@ -33,8 +33,6 @@ interface Props {
   onAddExercises(): void;
   /** `cancelled`: the user threw the workout away, sets and all. */
   onFinished(result: 'saved' | 'discarded' | 'cancelled'): void;
-  /** The header's back arrow. */
-  onBack(): void;
 }
 
 type Previous = Record<string, LoggedSet[]>;
@@ -85,7 +83,7 @@ function KeepAwake() {
  * The same cards edit a finished workout.
  */
 export function LogWorkout(props: Props) {
-  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished, onBack } = props;
+  const { workoutId, mode = 'live', reloadToken, onAddExercises, onFinished } = props;
   const live = mode === 'live';
   const { t } = useTranslation();
   const theme = useTheme();
@@ -255,8 +253,7 @@ export function LogWorkout(props: Props) {
       <ScreenHeader
         title={title}
         subtitle={subtitle}
-        backLabel={t('common.back')}
-        onBack={onBack}
+        compact
         right={timing ? <WorkoutTimer since={workout.startedAt} /> : null}
       />
       {/* One segment per exercise, filled by sets logged against last time's count. */}

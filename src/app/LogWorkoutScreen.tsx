@@ -23,7 +23,6 @@ export function LogWorkoutScreen({ route, navigation }: Props) {
       workoutId={workoutId}
       mode={mode}
       reloadToken={focusCount}
-      onBack={() => navigation.goBack()}
       onAddExercises={() => navigation.navigate('PickExercises', { addToWorkoutId: workoutId })}
       onFinished={(result) => {
         if (mode === 'edit') {
