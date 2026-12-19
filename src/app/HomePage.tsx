@@ -166,16 +166,6 @@ export function HomePage({ navigation, reloadToken, onOpenCalendar }: Props) {
         : days === 1
           ? t('home.agoYesterday')
           : t('home.agoDays', { count: days });
-  const done = home?.trainedDays.size ?? 0;
-  const goal = home?.routineCount ?? 0;
-  const weekStatus = [
-    goal > 0 && done <= goal
-      ? t('home.weekDone', { done, goal })
-      : t('home.weekCount', { count: done }),
-    lastTrained,
-  ]
-    .filter(Boolean)
-    .join(' · ');
   const activeWorkoutId = home?.activeWorkoutId ?? null;
   const next = activeWorkoutId || !home?.next?.exerciseIds.length ? null : home.next;
   const totalSets = home?.nextExercises.reduce((n, e) => n + (e.last?.sets ?? 0), 0) ?? 0;
@@ -235,9 +225,11 @@ export function HomePage({ navigation, reloadToken, onOpenCalendar }: Props) {
               }}
             >
               <AppText style={{ fontWeight: '600' }}>{t('home.thisWeek')}</AppText>
-              <AppText variant="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
-                {weekStatus}
-              </AppText>
+              {lastTrained ? (
+                <AppText variant="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {lastTrained}
+                </AppText>
+              ) : null}
             </View>
             <View style={{ flexDirection: 'row', marginTop: theme.spacing(2) }}>
               {letters.map((letter, i) => {
